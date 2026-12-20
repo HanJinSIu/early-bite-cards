@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뜨기 전에(먼저 한 입) · 뜨기 직전 디저트 판정기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;--bg:#f5f5f7;--card:#fff;--accent:#d9480f;--ok:#2b8a3e;--warn:#e8590c;--muted:#adb5bd}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:15px;margin:16px 0 8px}
+.lead{color:var(--sub);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.tabs{display:flex;gap:6px;margin:22px 0 0}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.chip small{color:var(--sub);margin-left:4px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:12px}
+.flow .n{font-weight:700;font-size:18px}
+.flow .arrow{color:var(--muted)}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
+label{font-size:13px;color:var(--sub);display:block}
+input[type=number],input[type=text]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:4px}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 22px;cursor:pointer;font-size:15px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.pick{border:2px solid var(--accent);border-radius:14px;padding:16px 18px;background:#fff8f3}
+.pick .name{font-size:22px;font-weight:800}
+.pick .why{color:var(--sub);font-size:14px}
+.dist{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.dist button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.dist button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--sub);font-weight:600;position:sticky;top:0;background:#fff}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.v{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.v-뜨기전{background:#ffe8cc;color:#d9480f}.v-지켜보기{background:#fff3bf;color:#9c6c00}
+.v-이미늦음{background:#e9ecef;color:#495057}.v-신호없음,.v-데이터부족{background:#f8f9fa;color:#868e96}.v-반짝상승{background:#e7f5ff;color:#1c7ed6}
+.detail{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.calc{font-size:14px;background:var(--bg);border-radius:10px;padding:12px 14px}
+.calc div{margin:2px 0}
+.note{font-size:12.5px;color:var(--sub)}
+.gate-ok{color:var(--ok);font-weight:600}.gate-no{color:var(--warn);font-weight:600}
+svg text{font-family:Pretendard,sans-serif}
+@media(max-width:760px){.steps,.controls,.detail{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>뜨기 전에(먼저 한 입) · 뜨기 직전 디저트 판정기</h1>
+  <p class="lead">검색은 느는데 블로그 글은 아직 적은 디저트를 찾습니다. 판정은 AI가 아니라 정해진 규칙이 합니다(같은 입력이면 늘 같은 결과).</p>
+
+  <div class="card">
+    <h2>이용 방법</h2>
+    <div class="steps">
+      <div class="step"><b>1. 입력</b>‘판정 실행’ 탭에서 기준값(뜨기 전 기준 G 등)을 그대로 두거나 바꾸고, 찾고 싶은 디저트 이름을 넣습니다(비워 두면 전체).</div>
+      <div class="step"><b>2. 실행</b>‘판정 실행’ 버튼을 누르면 후보 전체를 브라우저에서 다시 판정합니다.</div>
+      <div class="step"><b>3. 결과 확인</b>이번 회차 게시 추천과 판정표가 나옵니다. 표의 줄을 누르면 검색 추이 그래프·계산 과정·검색어를 고른 근거가 보입니다.</div>
+    </div>
+    <p class="note" style="margin:12px 0 0">‘직접 입력’ 탭에서는 아무 디저트나 숫자를 넣어 바로 판정해 볼 수 있습니다. 데이터는 <span id="runDate"></span> 네이버 데이터랩(검색 지수)과 블로그 검색 API(글 수)로 자동 수집한 값입니다. API 키를 웹 화면에 넣으면 누구나 볼 수 있어서, 수집은 우리 쪽 스크립트(판정코드)로 돌리고 이 화면은 그 수집 결과로 판정을 다시 계산합니다.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="run">판정 실행</button>
+    <button class="tab" data-t="manual">직접 입력</button>
+    <button class="tab" data-t="algo">검색어는 어떻게 정하나</button>
+    <button class="tab" data-t="trend">유행 탐색</button>
+  </div>
+
+  <!-- 판정 실행 -->
+  <div class="pane on" id="p-run">
+    <div class="card">
+      <h2>입력</h2>
+      <div class="controls">
+        <div><label>뜨기 전 기준 (G 이상)</label><input type="number" id="gEarly" step="0.1" min="1"></div>
+        <div><label>이미 늦음 기준 (G 미만)</label><input type="number" id="gLate" step="0.1" min="0"></div>
+        <div><label>검색 상승 기준 (D 이상)</label><input type="number" id="dRise" step="0.1" min="1"></div>
+        <div><label>최근 7일 중 급등한 날 (이상)</label><input type="number" id="hot" step="1" min="1" max="7"></div>
+      </div>
+      <div class="row">
+        <div style="flex:1;min-width:220px"><label>디저트 이름 찾기 (비우면 전체)</label><input type="text" id="q" placeholder="예: 계란빵, CU, 모찌"></div>
+        <label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin-top:18px"><input type="checkbox" id="useGate" checked> 게시 전 확인 적용</label>
+      </div>
+      <div class="row">
+        <button class="btn" id="runBtn">판정 실행</button>
+        <button class="btn ghost" id="resetBtn">기본값으로</button>
+      </div>
+    </div>
+    <div id="out"></div>
+  </div>
+
+  <!-- 직접 입력 -->
+  <div class="pane" id="p-manual">
+    <div class="card">
+      <h2>직접 입력해서 판정</h2>
+      <p class="note" style="margin-top:-6px">네이버 데이터랩에서 본 검색 지수와 블로그 글 수를 넣으면 같은 규칙으로 판정합니다.</p>
+      <div class="controls">
+        <div><label>디저트 이름</label><input type="text" id="mName" value="예시 디저트"></div>
+        <div><label>이전 8주 평균 검색 지수</label><input type="number" id="mPrev" value="10" step="0.1"></div>
+        <div><label>최근 7일 평균 검색 지수</label><input type="number" id="mRecent" value="32" step="0.1"></div>
+        <div><label>최근 7일 중 급등한 날 수</label><input type="number" id="mHot" value="6" min="0" max="7"></div>
+        <div><label>최근 7일 블로그 글 수</label><input type="number" id="mRp" value="8" min="0"></div>
+        <div><label>이전 8주 블로그 글 수</label><input type="number" id="mPp" value="24" min="0"></div>
+      </div>
+      <div class="row"><button class="btn" id="mBtn">판정 실행</button></div>
+      <div id="mOut"></div>
+    </div>
+  </div>
+
+  <!-- 알고리즘 -->
+  <div class="pane" id="p-algo">
+    <div class="card">
+      <h2>검색어 선정 알고리즘 (v2.1)</h2>
+      <p class="note" style="margin-top:-6px">사람이나 AI가 그때그때 고르지 않고, 아래 4단계 규칙으로 정합니다. 같은 날 다시 돌려도 같은 검색어가 나옵니다.</p>
+      <h3>1단계 · 어디서 찾을지: 씨앗 검색어 12개 자동 생성</h3>
+      <div class="chips" id="seedChips"></div>
+      <p class="note">출시 4 · 판매처 3 · 관심 신호 2 · 시기 2(이번 달, 21일 안의 행사) · 탐색 1(회차마다 돌아가며). 씨앗마다 네이버 블로그 최신 글 100개씩 모읍니다.</p>
+      <h3>2단계 · 제목에서 후보 뽑기</h3>
+      <p style="font-size:14px;margin:0">블로그 제목에서 ‘브랜드 + 디저트 이름’(예: 빽다방 계란빵)을 규칙으로 찾습니다. <b>많이 나온 순으로 자르지 않고 전부</b> 판정에 넣습니다. 우리가 찾는 건 ‘아직 글이 적은’ 제품이라, 순위로 자르면 정작 찾을 후보가 먼저 잘리기 때문입니다.</p>
+      <div class="flow" id="flow"></div>
+      <h3>3단계 · 측정할 검색어 만들기</h3>
+      <p style="font-size:14px;margin:0">‘브랜드 × 제품 이름’만 씁니다(예: CU 머랭롤 / 씨유 머랭롤). ‘편의점 머랭롤’이나 브랜드 없는 ‘머랭롤’은 다른 회사 제품이 섞여 빼고, 뺀 이유를 기록합니다.</p>
+      <h3>4단계 · 판정과 게시 전 확인</h3>
+      <p style="font-size:14px;margin:0">D(검색 증가) ÷ S(글 증가) = G. G가 1.5 이상이면 ‘뜨기 전’. 게시 전에는 검색 규모가 너무 작지 않은지, 최신 블로그 10개 중 3개 이상이 진짜 그 제품 글인지 확인합니다.</p>
+      <h3>바꾼 효과 (지난 11회차 다시 돌려 보기)</h3>
+      <table style="max-width:560px"><thead><tr><th>방식</th><th class="num">예전 후보를 다시 찾은 비율</th></tr></thead>
+      <tbody style="cursor:default"><tr><td>많이 나온 순 20개로 자르기</td><td class="num">16%</td></tr><tr><td><b>자르지 않기 (지금 방식)</b></td><td class="num"><b>55%</b></td></tr></tbody></table>
+      <p class="note">오늘(12/20) ‘뜨기 전’ 5개는 모두 블로그 글이 1개뿐이라, 20개로 잘랐다면 전부 놓쳤을 후보입니다.</p>
+    </div>
+  </div>
+
+  <!-- 유행 탐색 -->
+  <div class="pane" id="p-trend">
+    <div class="card">
+      <h2>유행 따라가는 씨앗 (실험 v3.1)</h2>
+      <p class="note" style="margin-top:-6px">블로그 제목에서 지난 회차보다 갑자기 많이 나온 디저트 이름을 찾아, 다음 탐색의 씨앗으로 씁니다. 씨앗이 유행에 맞춰 스스로 바뀝니다.</p>
+      <div id="trendBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let DATA=null, filter=null, selected=null;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x==null||!isFinite(x)?'–':Number(x).toFixed(d);
+const vcls=v=>'v v-'+v.replace(/\s/g,'');
+
+function judge(c,R){
+  if(c.cap && c.rp<R.CAP_MIN) return {verdict:'데이터 부족',why:`블로그 글이 너무 많아 집계 상한(1,100개)에 걸렸는데 그중 최근 7일 관련 글은 ${c.rp}개 → 공급을 잴 수 없음`};
+  const idx=c.idx; if(!idx||idx.length!==63) return {verdict:'데이터 부족',why:'검색 지수 63일치가 없음'};
+  const prev=idx.slice(0,56), rec=idx.slice(56);
+  const pm=prev.reduce((a,b)=>a+b,0)/56, rm=rec.reduce((a,b)=>a+b,0)/7;
+  const base={pm,rm};
+  if(pm<R.MIN_PREV_MEAN) return {...base,verdict:'데이터 부족',why:`이전 8주 평균 검색 지수가 ${fmt(pm)}로 너무 작음(1 미만)`};
+  const D=rm/pm, S=(c.rp+1)/(c.pp/8+1), G=D/S;
+  const hot=rec.filter(v=>v>=pm*R.D_RISING).length;
+  let verdict;
+  if(D<R.D_RISING) verdict='신호 없음';
+  else if(hot<R.MIN_HOT_DAYS) verdict='반짝 상승';
+  else if(c.cap) verdict='이미 늦음';
+  else if(G>=R.G_EARLY) verdict='뜨기 전';
+  else if(G<R.G_LATE) verdict='이미 늦음';
+  else verdict='지켜보기';
+  return {...base,D,S,G,hot,verdict};
+}
+
+function rules(){
+  return {G_EARLY:+$('gEarly').value,G_LATE:+$('gLate').value,D_RISING:+$('dRise').value,MIN_HOT_DAYS:+$('hot').value,
+          MIN_PREV_MEAN:DATA.rules.MIN_PREV_MEAN,CAP_MIN:DATA.rules.CAP_MIN};
+}
+function setDefaults(){const r=DATA.rules;$('gEarly').value=r.G_EARLY;$('gLate').value=r.G_LATE;$('dRise').value=r.D_RISING;$('hot').value=r.MIN_HOT_DAYS;$('useGate').checked=true;$('q').value='';}
+
+function gateState(c,useGate){
+  if(!useGate) return 'off';
+  if(!c.gate) return 'none';
+  return c.gate.pass?'pass':'fail';
+}
+
+function run(){
+  const R=rules(), useGate=$('useGate').checked, q=$('q').value.trim().replace(/\s/g,'').toLowerCase();
+  let rows=DATA.candidates.map(c=>({c,j:judge(c,R),g:gateState(c,useGate)}));
+  if(q) rows=rows.filter(r=>r.c.name.replace(/\s/g,'').toLowerCase().includes(q));
+  const ok=r=>r.g==='pass'||r.g==='off';
+  const byG=(a,b)=>(b.j.G-a.j.G)||(b.j.D-a.j.D)||a.c.name.localeCompare(b.c.name);
+  const early=rows.filter(r=>r.j.verdict==='뜨기 전'&&ok(r)).sort(byG);
+  const watch=rows.filter(r=>r.j.verdict==='지켜보기'&&ok(r)).sort(byG);
+  const unchecked=rows.filter(r=>(r.j.verdict==='뜨기 전'||r.j.verdict==='지켜보기')&&r.g==='none');
+  let pick=null,why='';
+  if(early.length){pick=early[0];why=`‘뜨기 전’ 중 G가 가장 큰 후보 (G ${fmt(pick.j.G)})`;}
+  else if(watch.length){pick=watch[0];why=`이번 주 ‘뜨기 전’ 없음 → 가장 가까운 후보: ‘지켜보기’ 중 G 최대 (G ${fmt(pick.j.G)}) · 기준 미통과로 표시해 게시`;}
+  const dist={};rows.forEach(r=>dist[r.j.verdict]=(dist[r.j.verdict]||0)+1);
+  const order=['뜨기 전','지켜보기','반짝 상승','이미 늦음','신호 없음','데이터 부족'];
+  if(filter&&!dist[filter]) filter=null;
+  const shown=rows.filter(r=>!filter||r.j.verdict===filter)
+    .sort((a,b)=>order.indexOf(a.j.verdict)-order.indexOf(b.j.verdict)||((b.j.G??-1)-(a.j.G??-1))||a.c.name.localeCompare(b.c.name));
+  let h=`<div class="card"><h2>결과 · ${DATA.run_date} 기준 후보 ${rows.length}개</h2>`;
+  h+=pick?`<div class="pick"><div class="note">이번 회차 게시 추천</div><div class="name">${pick.c.name}</div><div class="why">${why}</div>
+      ${early.length>1?`<div class="note" style="margin-top:6px">다음 순위: ${early.slice(1,3).map(r=>`${r.c.name} (G ${fmt(r.j.G)})`).join(' · ')}</div>`:''}</div>`
+     :`<div class="pick"><div class="name">추천 없음</div><div class="why">게시 전 확인을 통과한 ‘뜨기 전’·‘지켜보기’ 후보가 없습니다. 기준을 바꾸거나 게시 전 확인을 끄고 다시 실행해 보세요.</div></div>`;
+  if(useGate&&unchecked.length) h+=`<p class="note">기준을 바꿔서 새로 ‘뜨기 전/지켜보기’가 된 ${unchecked.length}개는 이 수집 회차에 게시 전 확인을 하지 않아 추천에서 뺐습니다(표에 ‘확인 안 함’). 다음 자동 수집 때 확인합니다.</p>`;
+  h+=`<div class="dist"><button data-f="" class="${!filter?'on':''}">전체 ${rows.length}</button>`+order.filter(v=>dist[v]).map(v=>`<button data-f="${v}" class="${filter===v?'on':''}">${v} ${dist[v]}</button>`).join('')+`</div>`;
+  h+=`<div style="overflow:auto;max-height:460px"><table><thead><tr><th>디저트</th><th>판정</th><th class="num">D 검색 증가</th><th class="num">S 글 증가</th><th class="num">G = D÷S</th><th class="num">최근 7일 글</th><th>게시 전 확인</th></tr></thead><tbody>`;
+  h+=shown.map(r=>{const gs={pass:'<span class="gate-ok">통과</span>',fail:'<span class="gate-no">미통과</span>',none:'<span class="note">확인 안 함</span>',off:'<span class="note">끔</span>'}[r.g];
+    return `<tr data-n="${r.c.name}"><td>${r.c.name}</td><td><span class="${vcls(r.j.verdict)}">${r.j.verdict}</span></td><td class="num">${fmt(r.j.D)}</td><td class="num">${fmt(r.j.S)}</td><td class="num">${fmt(r.j.G)}</td><td class="num">${r.c.rp}</td><td>${['뜨기 전','지켜보기'].includes(r.j.verdict)?gs:'<span class="note">–</span>'}</td></tr>`}).join('');
+  h+=`</tbody></table></div></div><div id="detail"></div>`;
+  $('out').innerHTML=h;
+  $('out').querySelectorAll('.dist button').forEach(b=>b.onclick=()=>{filter=b.dataset.f||null;run();});
+  $('out').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{selected=tr.dataset.n;showDetail();$('detail').scrollIntoView({behavior:'smooth'});});
+  if(pick&&!selected) selected=pick.c.name;
+  showDetail();
+}
+
+function chart(c,j){
+  const W=520,H=190,P=30, idx=c.idx, mx=Math.max(...idx,1);
+  const x=i=>P+(W-P-8)*i/62, y=v=>H-22-(H-40)*v/mx;
+  const pts=idx.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="63일 검색 지수">`;
+  s+=`<rect x="${x(56)}" y="10" width="${x(62)-x(56)}" height="${H-32}" fill="#fff4e6"/>`;
+  if(j.pm!=null) s+=`<line x1="${P}" x2="${x(55)}" y1="${y(j.pm)}" y2="${y(j.pm)}" stroke="#868e96" stroke-dasharray="4 3"/><text x="${P}" y="${y(j.pm)-4}" font-size="11" fill="#868e96">이전 8주 평균 ${fmt(j.pm,1)}</text>`;
+  if(j.rm!=null) s+=`<line x1="${x(56)}" x2="${x(62)}" y1="${y(j.rm)}" y2="${y(j.rm)}" stroke="#d9480f" stroke-dasharray="4 3"/>`;
+  s+=`<polyline points="${pts}" fill="none" stroke="#1d1d1f" stroke-width="1.6"/>`;
+  s+=`<line x1="${P}" x2="${W-8}" y1="${H-22}" y2="${H-22}" stroke="#e5e5ea"/>`;
+  s+=`<text x="${P}" y="${H-6}" font-size="11" fill="#6e6e73">63일 전</text><text x="${x(56)}" y="${H-6}" font-size="11" fill="#d9480f">최근 7일</text>`;
+  s+=`<text x="4" y="16" font-size="11" fill="#6e6e73">${fmt(mx,0)}</text><text x="12" y="${H-24}" font-size="11" fill="#6e6e73">0</text></svg>`;
+  return s;
+}
+
+function showDetail(){
+  const box=$('detail'); if(!box) return;
+  const c=DATA.candidates.find(x=>x.name===selected); if(!c){box.innerHTML='';return;}
+  const R=rules(), j=judge(c,R);
+  let calc='';
+  if(j.D!=null){
+    calc=`<div>D = 최근 7일 평균 ${fmt(j.rm)} ÷ 이전 8주 평균 ${fmt(j.pm)} = <b>${fmt(j.D)}</b> (검색이 ${fmt(j.D,1)}배)</div>
+      <div>S = (최근 7일 글 ${c.rp} + 1) ÷ (이전 8주 주평균 ${fmt(c.pp/8,1)} + 1) = <b>${fmt(j.S)}</b></div>
+      <div>G = D ÷ S = <b>${fmt(j.G)}</b> · 급등한 날 ${j.hot}/7일</div>`;
+  } else calc=`<div>${j.why}</div>`;
+  const rule=j.verdict==='뜨기 전'?`G ≥ ${R.G_EARLY} → 검색 증가를 글이 못 따라가는 중`:j.verdict==='지켜보기'?`${R.G_LATE} ≤ G < ${R.G_EARLY}`:j.verdict==='이미 늦음'?(c.cap?'블로그 글이 이미 집계 상한을 넘을 만큼 많음':`G < ${R.G_LATE} → 글이 이미 따라옴`):j.verdict==='신호 없음'?`D < ${R.D_RISING} → 검색이 충분히 늘지 않음`:j.verdict==='반짝 상승'?`급등한 날이 ${R.MIN_HOT_DAYS}일 미만 → 하루 이틀 반짝`:'';
+  const g=c.gate?`<div>검색 규모: 기준어 ‘편의점 디저트’ 대비 ${fmt(c.gate.scale*100,0)}% · 블로그 최신 ${c.gate.lex[1]}개 중 ${c.gate.lex[0]}개가 실제 그 제품 글 → <span class="${c.gate.pass?'gate-ok':'gate-no'}">${c.gate.pass?'통과':'미통과'}</span></div>`:'<div class="note">이 회차에는 ‘뜨기 전·지켜보기’ 후보만 게시 전 확인을 했습니다.</div>';
+  box.innerHTML=`<div class="card"><h2>${c.name} <span class="${vcls(j.verdict)}">${j.verdict}</span></h2>
+  <div class="detail"><div>${chart(c,j)}<p class="note">네이버 데이터랩 일간 검색 지수(이 검색어의 63일 중 최고 = 100). 주황 칸이 최근 7일.</p></div>
+  <div><div class="calc">${calc}<div style="margin-top:6px">판정 이유: ${rule||'–'}</div></div>
+  <h3>검색어를 고른 근거</h3>
+  <div style="font-size:14px">
+   <div>찾아낸 씨앗: ${c.seeds.length?c.seeds.join(', '):'–'} ${c.authors?`(블로그 작성자 ${c.authors}명)`:''}</div>
+   <div>측정 검색어: <b>${c.kw.join(' / ')}</b></div>
+   ${c.excluded.length?`<div>뺀 검색어: ${c.excluded.map(e=>`${e.keyword} (${e.reason})`).join(', ')}</div>`:''}
+   ${g}
+  </div></div></div></div>`;
+}
+
+function manual(){
+  const pm=+$('mPrev').value, rm=+$('mRecent').value, hot=+$('mHot').value, rp=+$('mRp').value, pp=+$('mPp').value;
+  const R=DATA.rules; let v,why;
+  if(pm<R.MIN_PREV_MEAN){v='데이터 부족';why='이전 8주 평균 검색 지수가 1보다 작아 비교할 수 없음';}
+  const D=rm/pm, S=(rp+1)/(pp/8+1), G=D/S;
+  if(!v){ if(D<R.D_RISING){v='신호 없음';why=`D ${fmt(D)} < ${R.D_RISING}`;}
+    else if(hot<R.MIN_HOT_DAYS){v='반짝 상승';why=`급등한 날 ${hot}일 < ${R.MIN_HOT_DAYS}일`;}
+    else if(G>=R.G_EARLY){v='뜨기 전';why=`G ${fmt(G)} ≥ ${R.G_EARLY}`;}
+    else if(G<R.G_LATE){v='이미 늦음';why=`G ${fmt(G)} < ${R.G_LATE}`;}
+    else {v='지켜보기';why=`${R.G_LATE} ≤ G ${fmt(G)} < ${R.G_EARLY}`;} }
+  $('mOut').innerHTML=`<div class="pick" style="margin-top:16px"><div class="name">${$('mName').value||'입력한 디저트'} <span class="${vcls(v)}">${v}</span></div>
+   <div class="calc" style="margin-top:8px"><div>D = ${fmt(rm)} ÷ ${fmt(pm)} = <b>${fmt(D)}</b></div><div>S = (${rp} + 1) ÷ (${fmt(pp/8,1)} + 1) = <b>${fmt(S)}</b></div><div>G = D ÷ S = <b>${fmt(G)}</b></div><div>판정 이유: ${why}</div></div></div>`;
+}
+
+function renderStatic(){
+  $('runDate').textContent=DATA.run_date;
+  const gname={launch:'출시',channel:'판매처',buzz:'관심 신호',season:'시기'};
+  $('seedChips').innerHTML=DATA.seeds.map(s=>`<span class="chip">${s.q}<small>${gname[s.group]||s.group}</small></span>`).join('');
+  const st=DATA.doc_stats;
+  $('flow').innerHTML=`<span><span class="n">${st['원문'].toLocaleString()}</span> 블로그 글</span><span class="arrow">→</span><span><span class="n">${st['최근7일_고유문서']}</span> 최근 7일·중복 제거</span><span class="arrow">→</span><span><span class="n">${DATA.candidates.length}</span> 후보 (자르지 않음)</span><span class="arrow">→</span><span><span class="n">${DATA.python_top.length}</span> 이번 회차 상위 ‘뜨기 전’</span>`;
+  const t=DATA.trend, kind={'성장형':'지난 회차보다 급증','신규형':'새로 등장'};
+  $('trendBox').innerHTML=`<h3>이번 회차 유행 씨앗</h3><div class="chips">${t.seeds.map(s=>{const n=t.new.find(x=>x[0]===s);return `<span class="chip">${s}<small>${n?kind[n[1].kind]+` · 작성자 ${n[1].u}명`:'지난 회차에서 유지'}</small></span>`}).join('')}</div>
+   ${t.dropped.length?`<p class="note">빠진 씨앗: ${t.dropped.map(d=>`${d[0]} (${d[1]})`).join(', ')}</p>`:''}
+   <h3>효과 비교 (12/20 실측)</h3>
+   <table style="max-width:560px"><thead><tr><th>씨앗</th><th class="num">새 브랜드 후보</th><th class="num">글 100개당</th></tr></thead><tbody style="cursor:default">
+   <tr><td>유행 씨앗</td><td class="num">${t.compare['유행씨앗_새후보']}</td><td class="num">${t.compare['유행씨앗_100건당']}</td></tr>
+   <tr><td>대조군(무작위 디저트 이름)</td><td class="num">${t.compare['대조군_새후보']}</td><td class="num">${t.compare['대조군_100건당']}</td></tr></tbody></table>
+   <p class="note">유행 씨앗이 대조군보다 1.33배 많이 찾았지만, 미리 정한 채택 기준(1.5배)에는 못 미쳤습니다. 그래서 ‘뜨기 전’ 판정에는 쓰지 않고, 지금 유행하는 디저트를 찾는 보조 탐색으로만 씁니다.</p>`;
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));});
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;setDefaults();renderStatic();run();manual();
+  $('runBtn').onclick=()=>{selected=null;run();};$('resetBtn').onclick=()=>{setDefaults();filter=null;selected=null;run();};$('mBtn').onclick=manual;
+  $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){selected=null;run();}});});
+</script>
+</body>
+</html>
